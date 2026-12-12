@@ -107,7 +107,7 @@ export default async function ProjectPage({
               </div>
               <dl className="case-decisions">
                 <div><dt>문제</dt><dd>{overview.problem}</dd></div>
-                <div><dt>해결</dt><dd>{overview.decision}</dd></div>
+                <div><dt>선택</dt><dd>{overview.decision}</dd></div>
               </dl>
             </div>
           )}
@@ -202,6 +202,22 @@ export default async function ProjectPage({
                     <li key={point}>{point}</li>
                   ))}
                 </ul>
+              )}
+              {section.rationale && (
+                <div className="case-rationale">
+                  <h3>판단 근거</h3>
+                  <p>{section.rationale.reason}</p>
+                  <div className="case-rationale-sources">
+                    {section.rationale.sources.map((source) => (
+                      source.url ? (
+                        <TextLink key={source.label} href={source.url} external>{source.label}</TextLink>
+                      ) : <span key={source.label}>{source.label}</span>
+                    ))}
+                    {section.rationale.sources.some((source) => source.private) && (
+                      <span>회사 PR은 접근 권한이 필요합니다.</span>
+                    )}
+                  </div>
+                </div>
               )}
               {section.visuals && (
                 <div className="case-visuals">

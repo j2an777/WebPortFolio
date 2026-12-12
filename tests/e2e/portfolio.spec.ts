@@ -12,6 +12,10 @@ test("recent work and contents links reach the matching section", async ({ page 
   await page.getByRole("navigation", { name: "프로젝트 사례 목차" }).getByRole("link", { name: /행동 분석과 A\/B 실험/ }).click();
   await expect(page).toHaveURL(/#case-analytics$/);
   await expect(page.locator("#case-analytics h2")).toBeInViewport();
+  const rationale = page.locator("#case-analytics .case-rationale");
+  await expect(rationale.getByRole("heading", { name: "판단 근거" })).toBeVisible();
+  await expect(rationale.getByRole("link", { name: /신청 단계와 A\/B 실험의 설계 근거/ })).toHaveAttribute("href", /\/pull\/11050$/);
+  await expect(rationale.getByText(/접근 권한/)).toBeVisible();
   await page.getByText("관련 기록과 근거 보기").click();
   await expect(page.getByText("회사 작업 기록은 저장소 접근 권한이 있어야 열 수 있습니다.")).toBeVisible();
 });

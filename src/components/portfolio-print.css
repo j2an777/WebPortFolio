@@ -44,6 +44,9 @@ li::marker { color: #e6532f; }
 .case-highlights { padding: 12px 18px 12px 28px; border-left: 3px solid #e6532f; background: #ebe7df; font-size: 12px; margin-bottom: 24px; }
 .case-print-outcome { padding: 12px 18px; border-left: 3px solid #e6532f; background: #ebe7df; margin-bottom: 24px; }
 .case-print-outcome strong { font-size: 16px; }
+.case-print-rationale { margin-top: 10px; padding: 8px 14px; border-left: 2px solid #8a6b9b; background: #f0e9f2; }
+.case-print-rationale p { margin: 0; }
+.case-print-rationale ul { margin-top: 4px; }
 .case-section { margin: 22px 0; break-inside: avoid; }
 .case-section:last-of-type { break-inside: avoid; break-after: avoid; }
 .case-section-heading { break-inside: avoid; break-after: avoid; }

@@ -86,6 +86,18 @@ export function PortfolioPrint({ siteUrl, assetRoot }: { siteUrl: string; assetR
               <div className="case-section-heading"><p className="eyebrow">{section.label}</p><h3>{section.title}</h3></div>
               {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               {section.points && <ul>{section.points.map((point) => <li key={point}>{point}</li>)}</ul>}
+              {section.rationale && (
+                <div className="case-print-rationale">
+                  <p><strong>판단 근거</strong></p>
+                  <p>{section.rationale.reason}</p>
+                  <ul>{section.rationale.sources.map((source) => (
+                    <li key={source.label} className="note">
+                      {source.url ? <a href={source.url}>{source.label} ↗</a> : source.label}
+                      {source.private && " · 접근 권한 필요"}
+                    </li>
+                  ))}</ul>
+                </div>
+              )}
             </section>
           ))}
           <aside className="case-evidence">
