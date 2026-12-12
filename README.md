@@ -1,6 +1,6 @@
 # J2AN · 하승진 포트폴리오
 
-About Me 중심의 개인 포트폴리오. Next.js App Router, TypeScript, Tailwind CSS, GSAP으로 구현했습니다. 실제 프로필 사진과 회사별로 묶은 9개 프로젝트 사례를 포함합니다. 메인 About Me(`/`)와 별도 이력서(`/resume`)를 제공하며, 상단에서 동일 테마의 PDF를 다운로드할 수 있습니다.
+About Me 중심의 개인 포트폴리오. Next.js App Router, TypeScript, Tailwind CSS, GSAP으로 구현했습니다. Purple Academy의 6개 서비스와 인베스티·개인 및 팀 작업을 포함해 사례 10개를 소개합니다. 메인 About Me(`/`)와 별도 이력서(`/resume`)를 제공하며, 상단에서 동일 테마의 PDF를 다운로드할 수 있습니다.
 
 ## 실행
 

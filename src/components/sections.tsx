@@ -5,7 +5,6 @@ import {
   getProjectGroups,
   expertise,
   profile,
-  projects,
   portfolioPdf,
   updates,
 } from "@/content/portfolio";
@@ -109,13 +108,14 @@ export function AboutHero() {
 }
 
 export function SelectedProjects({ all = false }: { all?: boolean }) {
+  const [purple, ...otherGroups] = getProjectGroups();
+
   return (
     <section id="projects" className="section container">
       <SectionHeading
         number="01"
         eyebrow="SELECTED WORK"
-        title={all ? "Projects." : "Built with purpose."}
-        description="어떤 문제였고, 왜 그렇게 만들었는지. 실제 제품에서의 선택과 기여를 담았습니다."
+        title={all ? "프로젝트 사례" : "대표 프로젝트"}
       />
       <a
         className="portfolio-download text-link"
@@ -126,9 +126,29 @@ export function SelectedProjects({ all = false }: { all?: boolean }) {
       </a>
       {all && <nav className="project-jump" aria-label="프로젝트 그룹 바로가기">
         <span>빠르게 찾기</span>
-        {getProjectGroups().map((group) => <a key={group.id} href={`#${group.id}`}>{group.name} <span>{group.projects.length}</span></a>)}
+        {[purple, ...otherGroups].map((group) => <a key={group.id} href={`#${group.id}`}>{group.name} <span>{group.projects.length}</span></a>)}
       </nav>}
-      {all ? getProjectGroups().map((group) => (
+      <section className="project-group purple-services" id="purple" aria-labelledby="group-purple">
+        <header className="purple-services-intro">
+          <p>{purple.label}</p>
+          <h3 id="group-purple">{purple.name}</h3>
+          <p>{purple.description}</p>
+        </header>
+        <ul className="purple-services-list">
+          {purple.projects.map((project) => (
+            <li key={project.slug}>
+              <Link href={`/work/${project.slug}`} className="purple-service-link">
+                <div>
+                  <h4>{project.name}</h4>
+                  <p>{project.summary}</p>
+                </div>
+                <Arrow />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {all ? otherGroups.map((group) => (
         <section className="project-group" id={group.id} key={group.id} aria-labelledby={`group-${group.id}`}>
           <header className="project-group-heading" data-reveal>
             <p className="eyebrow">{group.label} / {group.projects.length} CASES</p>
@@ -142,20 +162,18 @@ export function SelectedProjects({ all = false }: { all?: boolean }) {
           </div>
         </section>
       )) : (
-        <div className="project-grid">
-          {["purple-academy", "purple-english", "operations-platform", "hanwha-vision"].map((slug) => projects.find((project) => project.slug === slug)!).map((project, index) => (
-            <ProjectCard key={project.slug} project={project} index={index} />
+        <div className="other-work-links">
+          {otherGroups.map((group) => (
+            <Link href={`/projects#${group.id}`} key={group.id}>
+              <span><strong>{group.name}</strong><span>{group.projects.map(({ name }) => name).join(" · ")}</span></span>
+              <Arrow />
+            </Link>
           ))}
         </div>
       )}
       {!all && (
         <div className="section-end">
-          <p className="muted">
-            학습앱부터 검색 최적화, 팀이 함께 쓰는 시스템까지.
-          </p>
-          <TextLink href="/projects">
-            전체 프로젝트 {projects.length}개 보기
-          </TextLink>
+          <TextLink href="/projects">전체 프로젝트 보기</TextLink>
         </div>
       )}
     </section>
@@ -341,61 +359,5 @@ export function Footer() {
         Back to top <Arrow />
       </a>
     </footer>
-  );
-}
-
-export function ImpactSection() {
-  return (
-    <section
-      className="impact-section container"
-      aria-label="Purple Academy 기여 요약"
-    >
-      <div className="impact-top">
-        <p className="mono">AT PURPLE · 2026.01 — 2026.10</p>
-        <p>
-          제품을 만들고, 운영을 개선하고,
-          <br />
-          팀이 이어갈 기준을 남깁니다.
-        </p>
-      </div>
-      <div className="impact-grid">
-        <article data-reveal>
-          <strong>
-            50<span>개</span>
-          </strong>
-          <h2>중복 화면을 공통 구조로</h2>
-          <p>
-            동일 구현 50개 통합
-            <br />
-            의도된 차이 9개는 보존
-          </p>
-        </article>
-        <article data-reveal>
-          <strong>
-            ~50<span>%</span>
-          </strong>
-          <h2>대시보드 DB 왕복 감소</h2>
-          <p>
-            20–21회 → 10–11회
-            <br />
-            캐시 없이 실시간 기준 유지
-          </p>
-        </article>
-        <article data-reveal>
-          <strong>
-            56<span>편</span>
-          </strong>
-          <h2>새로 남긴 도메인 문서</h2>
-          <p>
-            팀의 145편 중 신규 작성분
-            <br />
-            코드와 함께 리뷰하는 규칙
-          </p>
-        </article>
-      </div>
-      <p className="source-note">
-        2026.10.03까지의 개발 기록 기준 · PR #9226 / #8437 및 도메인 문서 집계
-      </p>
-    </section>
   );
 }

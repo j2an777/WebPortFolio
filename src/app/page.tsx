@@ -1,6 +1,5 @@
 import {
   AboutHero,
-  ImpactSection,
   ContactSection,
   RecentWork,
   SelectedProjects,
@@ -40,7 +39,6 @@ export default function Home() {
         }}
       />
       <AboutHero />
-      <ImpactSection />
       <SelectedProjects />
       <RecentWork />
       <ContactSection />

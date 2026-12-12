@@ -8,7 +8,6 @@ export function ResumePrint({
   siteUrl: string;
   assetRoot: string;
 }) {
-  const link = (slug: string) => `${siteUrl}/work/${slug}/`;
   const footer = (page: number) => (
     <footer className="print-footer">
       <span>J2AN / SEUNGJIN HA · FRONTEND DEVELOPER</span>
@@ -98,7 +97,7 @@ export function ResumePrint({
             <div>
               <p className="print-eyebrow">{item.category}</p>
               <h3>
-                <a href={link(item.slug)}>{item.name} ↗</a>
+                <a href={`${siteUrl}${item.href}`}>{item.name} ↗</a>
               </h3>
               <p className="print-role">
                 {item.period} · {item.role}

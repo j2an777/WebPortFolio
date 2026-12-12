@@ -74,7 +74,12 @@ export function PortfolioPrint({ siteUrl, assetRoot }: { siteUrl: string; assetR
             </div>
             {project.illustration && <p className="note">실제 운영 화면 대신 구조를 설명하는 이미지입니다.</p>}
             <p className="intro">{project.summary}</p>
-            <ul className="case-highlights">{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+            {project.caseOverview ? (
+              <div className="case-print-outcome">
+                <p><strong>{project.caseOverview.result}</strong> · {project.caseOverview.label}</p>
+                <p className="note">{project.caseOverview.scope}</p>
+              </div>
+            ) : <ul className="case-highlights">{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>}
           </header>
           {project.sections.map((section) => (
             <section className="case-section" key={section.label}>

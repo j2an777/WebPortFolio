@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getProject, projects, projectAliases, projectGroups, getProjectGroups, caseSectionId, caseTopicName } from "@/content/portfolio";
 import { JsonLd } from "@/components/json-ld";
 import { Arrow, Tags, TextLink } from "@/components/ui";
+import { withBasePath } from "@/lib/paths";
 import { getSiteConfig, pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -38,6 +39,9 @@ export default async function ProjectPage({
   const { siteUrl: origin } = getSiteConfig();
   const ordered = getProjectGroups().flatMap((group) => group.projects);
   const next = ordered[(ordered.indexOf(project) + 1) % ordered.length];
+  const englishWeb = project.slug === "purple-english";
+  const englishApp = project.slug === "purple-english-app";
+  const overview = project.caseOverview;
   return (
     <>
       <JsonLd
@@ -94,6 +98,19 @@ export default async function ProjectPage({
             <span className="accent">.</span>
           </h1>
           <p className="case-headline">{project.headline}</p>
+          {overview && (
+            <div className="case-overview-panel">
+              <div className="case-outcome">
+                <p>{overview.label}</p>
+                <strong>{overview.result}</strong>
+                <p>{overview.scope}</p>
+              </div>
+              <dl className="case-decisions">
+                <div><dt>문제</dt><dd>{overview.problem}</dd></div>
+                <div><dt>해결</dt><dd>{overview.decision}</dd></div>
+              </dl>
+            </div>
+          )}
           <dl className="case-facts">
             <div>
               <dt>MY ROLE</dt>
@@ -115,7 +132,7 @@ export default async function ProjectPage({
             </div>
           </dl>
         </header>
-        <figure className="case-figure">
+        {!overview && <figure className="case-figure">
           <div className={`case-image tone-${project.tone}`} data-image-motion>
             <div className="project-motion-layer" data-parallax-layer>
               <Image
@@ -133,15 +150,27 @@ export default async function ProjectPage({
               ? "사례의 설계와 흐름을 설명하기 위한 일러스트레이션"
               : project.imageAlt}
           </figcaption>
-        </figure>
-        <div className="case-highlights">
+        </figure>}
+        {!overview && <div className="case-highlights">
           {project.highlights.map((highlight, i) => (
             <p key={highlight} data-reveal>
               <span className="mono">0{i + 1} / HIGHLIGHT</span>
               {highlight}
             </p>
           ))}
-        </div>
+        </div>}
+        {englishWeb && (
+          <aside id="case-preserve" className="related-service">
+            <div id="case-tracing-performance">
+              <TextLink href="/work/purple-english-app#case-tracing-performance">퍼플잉글리쉬 앱의 따라쓰기 성능 개선 보기</TextLink>
+            </div>
+          </aside>
+        )}
+        {englishApp && (
+          <aside className="related-service">
+            <TextLink href="/work/purple-english#case-first-html">퍼플잉글리쉬 웹의 학습권 사례 보기</TextLink>
+          </aside>
+        )}
         <nav className="case-contents" aria-label="프로젝트 사례 목차">
           <div>
             <p className="mono">ON THIS PAGE</p>
@@ -173,6 +202,19 @@ export default async function ProjectPage({
                     <li key={point}>{point}</li>
                   ))}
                 </ul>
+              )}
+              {section.visuals && (
+                <div className="case-visuals">
+                  <div className={section.visuals.images.length > 1 ? "case-visuals-pair" : undefined}>
+                    {section.visuals.images.map(({ src, width, height, alt, label }) => (
+                      <figure key={src}>
+                        <Image src={withBasePath(src)} unoptimized width={width} height={height} alt={alt} />
+                        <figcaption>{label}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                  <p>{section.visuals.note}</p>
+                </div>
               )}
             </div>
           </section>

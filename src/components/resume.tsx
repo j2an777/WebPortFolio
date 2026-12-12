@@ -145,7 +145,7 @@ export function ResumeHome() {
               {resume.projects.map((project) => (
                 <div className="resume-project" key={project.slug} data-reveal>
                   <Link
-                    href={`/work/${project.slug}`}
+                    href={project.href}
                     data-transition
                     className={`resume-project-image tone-${project.tone}`}
                   >
@@ -160,7 +160,7 @@ export function ResumeHome() {
                   <div>
                     <p className="mono">{project.category}</p>
                     <h3>
-                      <Link href={`/work/${project.slug}`} data-transition>
+                      <Link href={project.href} data-transition>
                         {project.name}
                         <span className="accent"> ↗</span>
                       </Link>
