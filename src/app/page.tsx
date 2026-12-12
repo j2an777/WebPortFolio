@@ -2,8 +2,6 @@ import {
   AboutHero,
   ImpactSection,
   ContactSection,
-  ExperienceSection,
-  ExpertiseSection,
   RecentWork,
   SelectedProjects,
 } from "@/components/sections";
@@ -44,8 +42,6 @@ export default function Home() {
       <AboutHero />
       <ImpactSection />
       <SelectedProjects />
-      <ExpertiseSection />
-      <ExperienceSection />
       <RecentWork />
       <ContactSection />
     </>

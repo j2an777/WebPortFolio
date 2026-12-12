@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProject, projects, projectAliases, projectGroups, getProjectGroups } from "@/content/portfolio";
+import { getProject, projects, projectAliases, projectGroups, getProjectGroups, caseSectionId, caseTopicName } from "@/content/portfolio";
 import { JsonLd } from "@/components/json-ld";
 import { Arrow, Tags, TextLink } from "@/components/ui";
 import { getSiteConfig, pageMetadata } from "@/lib/seo";
@@ -81,8 +81,8 @@ export default async function ProjectPage({
       />
       <article className="container">
         <header className="case-hero">
-          <TextLink href="/projects" className="case-back">
-            All cases
+          <TextLink href={`/projects#${project.group}`} className="case-back">
+            프로젝트 목록으로
           </TextLink>
           <p className="case-affiliation">{projectGroups.find((group) => group.id === project.group)?.name} / {project.group === "investi" ? (project.slug === "hanwha-vision" ? "클라이언트 프로젝트" : "플랫폼 개발") : project.group === "purple" ? "교육 플랫폼 내 세부 사례" : (project.slug === "dart" ? "팀 프로젝트" : "개인 프로젝트")}</p>
           <p className="eyebrow">
@@ -142,8 +142,25 @@ export default async function ProjectPage({
             </p>
           ))}
         </div>
+        <nav className="case-contents" aria-label="프로젝트 사례 목차">
+          <div>
+            <p className="mono">ON THIS PAGE</p>
+            <h2>관심 있는 작업부터<br />살펴보세요<span className="accent">.</span></h2>
+            <p>주제를 선택하면 해당 내용으로 바로 이동합니다.</p>
+          </div>
+          <ol>
+            {project.sections.map((section, index) => (
+              <li key={section.label}>
+                <a href={`#${caseSectionId(section.label)}`}>
+                  <span className="mono">{String(index + 1).padStart(2, "0")}</span>
+                  <span>{caseTopicName(section)}</span><span aria-hidden="true">↘</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
         {project.sections.map((section) => (
-          <section key={section.label} className="case-section" data-reveal>
+          <section id={caseSectionId(section.label)} key={section.label} className="case-section" data-reveal>
             <div className="mono">{section.label}</div>
             <div>
               <h2>{section.title}</h2>
@@ -162,6 +179,8 @@ export default async function ProjectPage({
         ))}
         <aside className="case-evidence">
           <p className="mono">SOURCE / WORK LOG</p>
+          <details className="evidence-details">
+            <summary>관련 기록과 근거 보기 <span aria-hidden="true">＋</span></summary>
           <div className="evidence-links">
             {project.evidence.map((item) =>
               item.url ? (
@@ -180,6 +199,7 @@ export default async function ProjectPage({
               </p>
             )}
           </div>
+          </details>
         </aside>
         <Link
           href={`/work/${next.slug}`}
