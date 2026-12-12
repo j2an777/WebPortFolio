@@ -23,12 +23,12 @@ export function Header() {
         </Link>
         <nav aria-label="주 메뉴">
           <ul>
-            {navigation.map(({ label, href }) => (
+            {navigation.filter(({ href }) => ["/", "/projects", "/resume", "/contact"].includes(href)).map(({ label, href }) => (
               <li key={href}>
                 <Link
                   href={href}
                   data-transition
-                  aria-current={normalizePathname(pathname) === href ? "page" : undefined}
+                  aria-current={normalizePathname(pathname) === href || (href === "/projects" && normalizePathname(pathname).startsWith("/work/")) ? "page" : undefined}
                 >
                   {label}
                 </Link>

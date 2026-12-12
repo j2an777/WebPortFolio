@@ -47,11 +47,11 @@ export function AboutHero() {
           </p>
           <div className="hero-actions">
             <a href="#projects" className="pill-link">
-              Explore my work
+            프로젝트 살펴보기
               <Arrow diagonal={false} />
             </a>
             <Link href="/contact" data-transition className="text-link">
-              Let’s connect
+              연락하기
               <Arrow />
             </Link>
           </div>
@@ -124,6 +124,10 @@ export function SelectedProjects({ all = false }: { all?: boolean }) {
       >
         포트폴리오 PDF 다운로드 <Arrow diagonal={false} />
       </a>
+      {all && <nav className="project-jump" aria-label="프로젝트 그룹 바로가기">
+        <span>빠르게 찾기</span>
+        {getProjectGroups().map((group) => <a key={group.id} href={`#${group.id}`}>{group.name} <span>{group.projects.length}</span></a>)}
+      </nav>}
       {all ? getProjectGroups().map((group) => (
         <section className="project-group" id={group.id} key={group.id} aria-labelledby={`group-${group.id}`}>
           <header className="project-group-heading" data-reveal>
@@ -139,7 +143,7 @@ export function SelectedProjects({ all = false }: { all?: boolean }) {
         </section>
       )) : (
         <div className="project-grid">
-          {projects.slice(0, 4).map((project, index) => (
+          {["purple-academy", "purple-english", "operations-platform", "hanwha-vision"].map((slug) => projects.find((project) => project.slug === slug)!).map((project, index) => (
             <ProjectCard key={project.slug} project={project} index={index} />
           ))}
         </div>
@@ -150,7 +154,7 @@ export function SelectedProjects({ all = false }: { all?: boolean }) {
             학습앱부터 검색 최적화, 팀이 함께 쓰는 시스템까지.
           </p>
           <TextLink href="/projects">
-            View all {projects.length} cases
+            전체 프로젝트 {projects.length}개 보기
           </TextLink>
         </div>
       )}
@@ -185,7 +189,6 @@ export function ExpertiseSection({
                 <p>{item.body}</p>
                 <Tags items={item.tags} />
               </div>
-              <Arrow />
             </article>
           ))}
         </div>
@@ -264,7 +267,7 @@ export function RecentWork() {
         number="04"
         eyebrow="RECENT IMPROVEMENTS"
         title="Still making it better."
-        description="작은 불편을 발견하고, 공통 구조에서 해결합니다."
+          description="최근에 해결한 문제와 그 과정을 살펴보세요."
       />
       <div className="recent-grid">
         {updates.map((item) => (
@@ -272,7 +275,7 @@ export function RecentWork() {
             <span className="mono">{item.date} / ENGINEERING NOTE</span>
             <h3>{item.title}</h3>
             <p>{item.description}</p>
-            <TextLink href={`/work/${item.project}`}>Related case</TextLink>
+            <TextLink href={`/work/${item.project}#${item.section}`}>이 작업 자세히 보기</TextLink>
           </article>
         ))}
       </div>

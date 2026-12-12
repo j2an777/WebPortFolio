@@ -50,6 +50,7 @@ export function RouteTransitions({ children }: { children: ReactNode }) {
       if (
         url.origin !== location.origin ||
         url.pathname === location.pathname ||
+        Boolean(url.hash) ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches
       )
         return;

@@ -1,7 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync } from "node:fs";
-import { projects, getProjectGroups, getProject, projectAliases } from "../src/content/portfolio";
+import { projects, getProjectGroups, getProject, projectAliases, caseSectionId, updates } from "../src/content/portfolio";
+
+test("case section links identify a unique section and recent work reaches it", () => {
+  for (const project of projects) {
+    const ids = project.sections.map((section) => caseSectionId(section.label));
+    assert.equal(new Set(ids).size, ids.length, project.slug);
+  }
+  for (const update of updates) {
+    assert.ok(getProject(update.project)?.sections.some((section) => caseSectionId(section.label) === update.section), update.title);
+  }
+});
 
 test("every routed case has a unique safe slug and a real local thumbnail", () => {
   assert.equal(

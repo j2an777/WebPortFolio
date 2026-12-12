@@ -34,6 +34,23 @@ export interface CaseSection {
   paragraphs: string[];
   points?: string[];
 }
+export function caseSectionId(label: string) {
+  return `case-${label.split("/").pop()!.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+const caseTopicNames: Record<string, string> = {
+  "case-context": "문제와 배경", "case-implementation": "구현과 해결", "case-flow": "사용자 흐름",
+  "case-quality": "품질과 디자인", "case-operations": "운영과 보안", "case-data": "데이터와 캐시",
+  "case-launch": "강좌 출시와 결제", "case-analytics": "행동 분석과 A/B 실험", "case-event": "럭키 캡슐 이벤트",
+  "case-documents": "증빙과 리포트 PDF", "case-ai-counseling": "AI 상담 개발과 검증",
+  "case-input-states": "조회 상태와 한글 입력", "case-team": "팀의 개발 기준",
+  "case-exports": "엑셀 업로드와 다운로드", "case-workflows": "승인·탈퇴·환불",
+  "case-ai-drafts": "AI 답변 초안", "case-guidance": "관리자 안내 가이드",
+  "case-tracing-performance": "따라쓰기 펜 성능", "case-first-html": "학습권 첫 화면 성능",
+  "case-release": "앱 출시 자동화", "case-app-entry": "앱 전환과 업데이트",
+};
+export function caseTopicName(section: CaseSection) {
+  return caseTopicNames[caseSectionId(section.label)] ?? section.title;
+}
 export interface Project {
   slug: string;
   name: string;
@@ -968,7 +985,7 @@ export const projectGroups = [
   {
     id: "purple",
     name: "Purple Academy",
-    label: "재직 중 · 교육 플랫폼",
+    label: "교육 플랫폼 · 개발 활동",
     description: "참여한 서비스 기준으로 브랜드 웹(PurpleAcademyWeb), 퍼플아카데미 학습앱, Admin, PurpleEnglish, 모바일 앱(PurpleAcademyApp)을 소개합니다. ReadingLab은 학습앱 내부 콘텐츠이며, 검색 최적화·공통화·운영 도구는 각 서비스의 작업으로 정리했습니다.",
   },
   {
@@ -1066,18 +1083,21 @@ export const updates = [
     title: "근거를 대조하는 AI 상담",
     description: "2,000문항 평가와 개인정보 보호를 연결했습니다. 개발서버 검증 중이며 운영은 비활성입니다.",
     project: "purple-academy",
+    section: "case-ai-counseling",
   },
   {
     date: "2026.11",
     title: "첫 화면부터 보이는 학습권",
     description: "서버 HTML에 상품을 담아 느린 4G 모의 측정에서 표시를 약 0.7초 앞당겼습니다.",
     project: "purple-english",
+    section: "case-first-html",
   },
   {
     date: "2026.10",
     title: "태블릿 펜의 지연을 다섯 층으로",
     description: "입력·렌더·래스터·합성을 나눠 개선하고, 로컬 첫 누름 처리를 121.6ms에서 6.0ms로 줄였습니다.",
     project: "purple-english",
+    section: "case-tracing-performance",
   },
 ];
 

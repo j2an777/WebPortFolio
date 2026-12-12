@@ -2,6 +2,20 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { projects } from "../../src/content/portfolio";
 
+test("recent work and contents links reach the matching section", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".recent-grid article").first().getByRole("link", { name: "이 작업 자세히 보기" }).click();
+  await expect(page).toHaveURL(/\/work\/purple-academy#case-ai-counseling$/);
+  const target = page.locator("#case-ai-counseling");
+  await expect(target.getByRole("heading", { name: /답변 생성보다/ })).toBeInViewport();
+  await expect(page.getByRole("navigation", { name: "주 메뉴" }).getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("navigation", { name: "프로젝트 사례 목차" }).getByRole("link", { name: /행동 분석과 A\/B 실험/ }).click();
+  await expect(page).toHaveURL(/#case-analytics$/);
+  await expect(page.locator("#case-analytics h2")).toBeInViewport();
+  await page.getByText("관련 기록과 근거 보기").click();
+  await expect(page.getByText("회사 작업 기록은 저장소 접근 권한이 있어야 열 수 있습니다.")).toBeVisible();
+});
+
 test("Purple domains describe ReadingLab in the learning app and preserve old case links", async ({ page }) => {
   await page.goto("/projects");
   const purple = page.locator("#purple");
@@ -26,14 +40,14 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await expect(
       page.getByRole("img", { name: "하승진 프로필 사진" }),
     ).toBeVisible();
-    await expect(page.locator("nav a")).toHaveCount(6);
+    await expect(page.locator(".site-header nav a")).toHaveCount(4);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBeTruthy();
     await page
-      .locator("nav")
+      .locator(".site-header nav")
       .getByRole("link", { name: "Projects", exact: true })
       .click();
     await expect(page).toHaveURL("/projects");
@@ -69,19 +83,19 @@ test("routing transitions recover on history and repeated navigation", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.locator("nav").getByRole("link", { name: "Experience" }).click();
-  await expect(page).toHaveURL("/experience");
+  await page.locator(".site-header nav").getByRole("link", { name: "Resume" }).click();
+  await expect(page).toHaveURL("/resume");
   await expect(page.locator(".route-curtain")).toBeHidden();
   await expect(page.locator("#main")).toBeFocused();
-  await page.locator("nav").getByRole("link", { name: "Contact" }).click();
+  await page.locator(".site-header nav").getByRole("link", { name: "Contact" }).click();
   await expect(page).toHaveURL("/contact");
   await page.goBack();
-  await expect(page).toHaveURL("/experience");
+  await expect(page).toHaveURL("/resume");
   await expect(page.locator(".route-curtain")).toBeHidden();
-  await page.locator("nav").getByRole("link", { name: "About Me" }).click();
+  await page.locator(".site-header nav").getByRole("link", { name: "About Me" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.locator(".route-curtain")).toBeHidden();
-  await page.getByRole("link", { name: "Explore my work" }).click();
+  await page.getByRole("link", { name: "프로젝트 살펴보기" }).click();
   await expect(page).toHaveURL("/#projects");
 });
 
@@ -90,7 +104,7 @@ test("reduced motion keeps content visible and bypasses route curtains", async (
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.locator("nav").getByRole("link", { name: "Contact" }).click();
+  await page.locator(".site-header nav").getByRole("link", { name: "Contact" }).click();
   await expect(page).toHaveURL("/contact");
   await expect(page.locator(".route-curtain")).toBeHidden();
   await expect(
@@ -114,7 +128,7 @@ test("server content, navigation and case studies work without JavaScript", asyn
   await page.goto("http://localhost:3100");
   await expect(page.getByRole("heading", { name: /Hello/ })).toBeVisible();
   await page
-    .locator("nav")
+    .locator(".site-header nav")
     .getByRole("link", { name: "Projects", exact: true })
     .click();
   await expect(page).toHaveURL(/\/projects$/);
