@@ -22,6 +22,41 @@ export function useScrollMotion() {
           const scope = document.querySelector("[data-route-content]");
           if (!scope) return;
           const context = gsap.context(() => {
+            const folio = scope.querySelector(".folio");
+            if (folio) {
+              const art = folio.querySelector(".folio-art svg");
+              const lines = folio.querySelectorAll("ellipse");
+              const timeline = gsap.timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: {
+                  trigger: folio,
+                  start: "top 85px",
+                  end: () => window.matchMedia("(max-width: 800px)").matches
+                    ? "+=" + window.innerHeight * 1.5
+                    : "bottom bottom",
+                  scrub: 0.35,
+                },
+              });
+              timeline.to(art, { rotation: 210, duration: 3 }, 0);
+              // Rotate each ring around its own centre to change the silhouette.
+              [90, 180, 270].forEach((angle, step) => {
+                timeline.to(lines, {
+                  attr: {
+                    transform: (i: number) =>
+                      `rotate(${i * 7.5 + angle + Math.sin(i * Math.PI / 12) * (step + 1) * 20} 147 0)`,
+                  },
+                  duration: 0.85,
+                  ease: "power1.inOut",
+                }, step);
+              });
+              folio.querySelectorAll(".folio-story").forEach((story) => {
+                gsap.from(story.children, {
+                  y: 32,
+                  stagger: 0.08,
+                  scrollTrigger: { trigger: story, start: "top 95%", end: "top 30%", scrub: true },
+                });
+              });
+            }
             scope
               .querySelectorAll<HTMLElement>("[data-reveal]")
               .forEach((element, index) => {
@@ -70,7 +105,7 @@ export function useScrollMotion() {
       } catch {
         // Motion is progressive enhancement; every server-rendered section stays readable.
       }
-    }, 1200);
+    }, 0);
     return () => {
       disposed = true;
       clearTimeout(timer);
