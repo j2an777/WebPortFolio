@@ -1,3 +1,4 @@
+import { PortfolioChat } from "@/components/portfolio-chat";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Header } from "@/components/header";
@@ -49,6 +50,7 @@ export default function RootLayout({
           </main>
         </RouteTransitions>
         <Footer />
+        <PortfolioChat />
         <MotionEnhancer />
       </body>
     </html>
