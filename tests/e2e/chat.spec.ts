@@ -1,6 +1,19 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test("stopping local generation keeps the retrieved source", async ({ page }) => {
+  await page.route("http://localhost:11434/api/generate", () => {});
+  await page.goto("/");
+  await page.getByRole("button", { name: "하승진에게 질문하기" }).click();
+  const chat = page.getByRole("dialog");
+  await chat.getByRole("checkbox").check();
+  await chat.getByText("가장 어려웠던 트러블슈팅은?").click();
+  await expect(chat.getByText(/121.6/)).toBeVisible();
+  await chat.getByText("요약 중지").click();
+  await expect(chat.getByRole("link")).toHaveAttribute("href", /#case-tracing-performance$/);
+  await expect(chat.getByRole("checkbox")).toBeEnabled();
+});
+
 for (const width of [360, 1440]) {
   test(`chat links to a decision at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -44,17 +57,22 @@ test("local inference is optional and failure preserves evidence", async ({ page
 test("local AI summary keeps its original source visible on demand", async ({ page }) => {
   await page.route("http://localhost:11434/api/generate", route => {
     const request = route.request().postDataJSON();
-    expect(request.prompt).toContain("Chromium");
-    return route.fulfill({ json: { response: "첫 누름을 개선했습니다." } });
+    expect(request.prompt).toContain("실기기");
+    expect(request.prompt).not.toContain("121.6");
+    return route.fulfill({ json: {
+      done_reason: "stop", response: JSON.stringify({ ids: [1] }),
+    } });
   });
   await page.goto("/");
   await page.getByRole("button", { name: "하승진에게 질문하기" }).click();
   const chat = page.getByRole("dialog");
   await chat.getByRole("checkbox").check();
   await chat.getByText("가장 어려웠던 트러블슈팅은?").click();
-  await expect(chat).toContainText("첫 누름을 개선했습니다.");
+  await expect(chat).toContainText("로컬 AI 요약 · 원문 발췌");
+  await expect(chat.getByText(/실기기 기록/).first()).toBeVisible();
+  await expect(chat.getByText(/121.6/).first()).toBeVisible();
   await chat.getByText("근거 원문").click();
-  await expect(chat.getByText(/121.6/)).toBeVisible();
+  await expect(chat.locator("details p")).toContainText("121.6");
 });
 
 test("the full-body greeting plays once, respects reduced motion and stays clickable", async ({ page }) => {

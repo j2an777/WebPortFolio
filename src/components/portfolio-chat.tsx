@@ -15,20 +15,37 @@ function Avatar({ size }: { size: number }) {
 }
 
 async function summarize(question: string, source: Answer, signal: AbortSignal) {
+  // Keep benchmark values and their measurement conditions verbatim.
+  const material = source.measurement
+    ? source.text.slice(0, -source.measurement.length).trim()
+    : source.text;
+  // Extract whole sentences so the model can't turn a rejected trade-off into a claim.
+  const sentences = material.split(/(?<=[.!?])\s+/);
+  const passages = sentences.map((text, i) => ({ id: i + 1, text }));
   const response = await fetch("http://localhost:11434/api/generate", {
     method: "POST", headers: { "Content-Type": "application/json" },
     signal, redirect: "error", credentials: "omit",
     body: JSON.stringify({
       model: "qwen3:4b", stream: false, think: false,
-      system: "하승진의 포트폴리오 안내자입니다. 제공한 자료에 근거해서만 한국어 존댓말 3문장 이내로 답하세요. 수치와 측정 조건을 함께 적으세요. 자료에 없는 사실은 모른다고 말하세요.",
-      prompt: JSON.stringify({ 자료: source.text, 질문: question }),
-      options: { temperature: 0, num_predict: 320 },
+      format: {
+        type: "object",
+        properties: { ids: { type: "array", items: { type: "integer", enum: passages.map(p => p.id) }, minItems: 1, maxItems: 3 } },
+        required: ["ids"],
+      },
+      system: "질문에 답하는 데 필요한 근거 문장을 최대 세 개까지 고르세요. 문제와 해결 방법, 한계를 함께 보여주는 문장 번호를 ids에 담으세요.",
+      prompt: JSON.stringify({ 질문: question, 사례: source.label, 자료: passages }) + "\n/no_think",
+      options: { temperature: 0, num_predict: 64 },
     }),
   });
   if (!response.ok) throw new Error("Model unavailable");
   const result = await response.json();
-  if (typeof result.response !== "string" || !result.response.trim()) throw new Error("Empty response");
-  return result.response.trim();
+  if (result.done_reason !== "stop") throw new Error("Incomplete summary");
+  const { ids } = JSON.parse(result.response);
+  if (!Array.isArray(ids) || !ids.length || ids.some(id => !Number.isInteger(id) || id < 1 || id > sentences.length))
+    throw new Error("Invalid passage selection");
+  const selected = passages.filter(p => ids.includes(p.id));
+  const excerpt = selected.map(p => p.text).join(" ");
+  return [excerpt, source.measurement].filter(Boolean).join("\n\n");
 }
 
 export function PortfolioChat() {
@@ -39,6 +56,7 @@ export function PortfolioChat() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState("");
+  const [preview, setPreview] = useState<Answer>();
   const [local, setLocal] = useState(false);
   const [generate, setGenerate] = useState(false);
   const [error, setError] = useState("");
@@ -46,12 +64,13 @@ export function PortfolioChat() {
   useEffect(() => () => request.current?.abort(), []);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [pending, turns, error]);
+  }, [pending, preview, turns, error]);
 
   function reset() {
     request.current?.abort();
     request.current = null;
     setPending("");
+    setPreview(undefined);
     setTurns([]);
     setDraft("");
     setError("");
@@ -72,9 +91,10 @@ export function PortfolioChat() {
       const source = retrieve(question, turns.at(-1)?.source);
       const turn: Turn = { question, source };
       if (local && generate && source.href.startsWith("/work/") && !controller.signal.aborted) {
+        setPreview(source);
         try {
           turn.summary = await summarize(question, source,
-            AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]));
+            AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]));
         } catch {
           turn.fallback = true;
         }
@@ -88,6 +108,7 @@ export function PortfolioChat() {
     } finally {
       if (request.current === controller) {
         request.current = null;
+        setPreview(undefined);
         setPending("");
       }
     }
@@ -120,13 +141,26 @@ export function PortfolioChat() {
             {turns.map(({ question, source, summary, fallback }, i) => (
               <div key={i}>
                 <p className="chat-question">{question}</p>
-                {fallback && <small>로컬 모델에 연결하지 못해 원문으로 답합니다.</small>}
-                {summary && <><small>로컬 AI 요약</small><p>{summary}</p></>}
+                {fallback && <small>요약을 제공하기 어려워 원문으로 답합니다.</small>}
+                {summary && <><small>로컬 AI 요약 · 원문 발췌</small><p>{summary}</p></>}
                 {summary ? <details><summary>근거 원문</summary><p>{source.text}</p></details> : <p>{source.text}</p>}
                 <Link href={source.href} onClick={() => panel.current?.close()}>{source.label} ↗</Link>
               </div>
             ))}
-            {pending && <><p className="chat-question">{pending}</p><p>답변을 준비하고 있어요…</p></>}
+            {pending && <>
+              <p className="chat-question">{pending}</p>
+              {preview ? <>
+                <small>로컬 AI 요약을 준비 중이에요. 첫 실행은 시간이 걸릴 수 있어요.</small>
+                <p>{preview.text}</p>
+                <button className="chat-stop" onClick={() => {
+                  request.current?.abort();
+                  request.current = null;
+                  setTurns(old => [...old.slice(-29), { question: pending, source: preview }]);
+                  setPreview(undefined);
+                  setPending("");
+                }}>요약 중지</button>
+              </> : <p>답변을 준비하고 있어요…</p>}
+            </>}
             {error && <p role="alert">{error}</p>}
             {!pending && <div className="chat-prompts">
               {(turns.length ? [

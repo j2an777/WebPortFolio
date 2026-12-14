@@ -1,6 +1,6 @@
 import { caseSectionId, caseTopicName, experience, profile, projects } from "../content/portfolio";
 
-export type Answer = { text: string; href: string; label: string; reason?: string };
+export type Answer = { text: string; href: string; label: string; reason?: string; measurement?: string };
 
 const topics: Record<string, RegExp> = {
   "tracing-performance": /따라쓰기|펜입력|첫획|터치|태블릿|래스터|tracing/,
@@ -61,7 +61,7 @@ export function retrieve(question: string, previous?: Answer): Answer {
   const why = /왜|이유|판단|근거/.test(q);
   const topic = Object.keys(topics).find(key => topics[key].test(q));
   if (!named && !topic && previous?.reason && why && !/캐시|대시보드|쿼리/.test(q))
-    return { ...previous, text: previous.reason };
+    return { ...previous, text: previous.reason, measurement: undefined };
   if (!named && !topic && /프로젝트|퍼플|purple|대표작/.test(q) && !/성과|성능|문제/.test(q))
     return { ...index, text: "퍼플아카데미에서는 어드민과 웹 2개, 앱 3개를 맡았습니다. 입학 신청부터 결제 복구, 태블릿 학습까지 개선했어요. 한화비전 STEP과 Co-Play, 개인·팀 프로젝트도 살펴볼 수 있습니다." };
 
@@ -85,9 +85,13 @@ export function retrieve(question: string, previous?: Answer): Answer {
   const reason = section.rationale?.reason;
   const overview = project.caseOverview;
   let text = section.paragraphs[0];
+  let measurement: string | undefined;
   if (overview && ["case-release", "case-tracing-performance", "case-first-html"].includes(id))
-    text = overview.decision + "\n\n" + overview.label + " · " + overview.result + "\n" + overview.scope;
+  {
+    measurement = overview.label + " · " + overview.result + "\n" + overview.scope;
+    text = overview.decision + "\n\n" + measurement;
+  }
   if (id === "case-analytics") text = section.paragraphs[1];
   if (id === "case-ai-counseling") text = section.paragraphs.join("\n\n");
-  return { text: why && reason ? reason : text, reason, href: "/work/" + project.slug + "#" + id, label: project.name + " · " + caseTopicName(section) };
+  return { text: why && reason ? reason : text, measurement: why && reason ? undefined : measurement, reason, href: "/work/" + project.slug + "#" + id, label: project.name + " · " + caseTopicName(section) };
 }

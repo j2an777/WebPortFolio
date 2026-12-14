@@ -6,7 +6,6 @@
   z-index: 45;
   cursor: pointer;
   filter: drop-shadow(0 6px 8px #16162233);
-
 }
 .chat-figure {
   display: block;
@@ -112,7 +111,7 @@ body:has(.chat-panel[open]) { overflow: hidden; }
   border-radius: 18px 18px 4px;
   margin: 24px 0 18px auto;
 }
-.chat-log a, .chat-log summary {
+.chat-log a, .chat-log summary, .chat-stop {
   display: block;
   color: #293daf;
   cursor: pointer;
