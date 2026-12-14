@@ -8,7 +8,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Hello/, level: 1 }),
+      page.getByRole("heading", { name: /Frontend/, level: 1 }),
     ).toBeVisible();
     await page
       .locator("nav")

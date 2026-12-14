@@ -12,96 +12,82 @@ import { withBasePath } from "@/lib/paths";
 import { ProjectCard } from "./project-card";
 import { Arrow, SectionHeading, Tags, TextLink } from "./ui";
 
+const stories = [
+  {
+    label: "Interaction",
+    question: "첫 획은 왜 늦게 그려질까?",
+    detail: "구형 갤럭시에서 첫 누름 처리 199ms 중 195ms가 획 좌표 계산에 쓰였습니다. 따라쓰기 판정의 정확도를 지키기 위해 좌표 간격은 그대로 두고, 지금 쓸 획을 누르기 전에 미리 계산했습니다.",
+    result: "121.6 → 6.0 ms",
+    scope: "첫 누름 처리 시간 · 데스크톱 Chromium CPU 4배 감속, 전후 각 1회",
+    href: "/work/purple-english-app#case-tracing-performance",
+    link: "따라쓰기 성능 분석",
+  },
+  {
+    label: "Rendering",
+    question: "상품이 보이기까지 무엇을 기다릴까?",
+    detail: "학습권을 고르려면 브라우저가 실행되고 상품 요청이 끝나야 했습니다. 공통 상품은 첫 HTML에 담고, 판매 시작과 종료 시각은 브라우저에서 다시 확인했습니다.",
+    result: "약 0.7초 단축",
+    scope: "학습권 표시 시간 · 느린 4G 모의 환경, 5회 중앙값",
+    href: "/work/purple-english#case-first-html",
+    link: "학습권 첫 화면 개선",
+  },
+  {
+    label: "Delivery",
+    question: "두 앱을 왜 차례로 빌드할까?",
+    detail: "Android와 iOS는 서로의 결과를 기다릴 필요가 없었습니다. 두 빌드를 동시에 실행하고, 업로드 인증이 없어도 팀이 설치 파일을 받아볼 수 있게 했습니다.",
+    result: "30분 1초 → 16분 20초",
+    scope: "빌드 결과 생성 시간 · GitHub Actions 순차·병렬 각 1회",
+    href: "/work/android-webview#case-release",
+    link: "앱 빌드 자동화",
+  },
+];
+
 export function AboutHero() {
   return (
-    <section id="about" className="hero container">
-      <div className="hero-topline">
-        <p className="eyebrow">
-          <span className="status-dot" />
-          FRONTEND DEVELOPER · PRODUCT ENGINEER
-        </p>
-        <span className="mono hero-location">BASED IN KOREA</span>
-      </div>
-      <div className="hero-grid">
-        <div className="hero-copy">
-          <p className="mono hero-label">A LITTLE ABOUT ME</p>
-          <h1>
-            Hello, I’m
-            <br />
-            <span className="hero-name">
-              Seungjin<span className="accent">.</span>
-            </span>
-          </h1>
-          <h2>
-            사용자에게는 좋은 경험을,
-            <br />
-            팀에게는 좋은 구조를.
-          </h2>
-          <p className="hero-description">
-            {profile.intro}
-            <br />
-            화면 너머의 데이터와 운영을 이해하고,
-            <br className="desktop-break" /> 제품의 시작부터 다음 개선까지 함께
-            만듭니다.
-          </p>
-          <div className="hero-actions">
-            <a href="#projects" className="pill-link">
-            프로젝트 살펴보기
-              <Arrow diagonal={false} />
-            </a>
-            <Link href="/contact" data-transition className="text-link">
-              연락하기
-              <Arrow />
-            </Link>
+    <section id="about" className="folio">
+      <div className="folio-cover container">
+        <div className="folio-meta">
+          <span>© 2026</span>
+          <span>Seungjin Ha</span>
+          <span>Frontend Developer</span>
+        </div>
+        <h1 aria-label="Frontend Developer Portfolio · 하승진">
+          <span>port</span><span>folio</span>
+        </h1>
+        <div className="folio-bottom">
+          <div className="folio-bio">
+            <Image src="/images/profile.webp" alt="하승진 프로필 사진"
+              width={960} height={1163} sizes="84px" preload />
+            <p>안녕하세요, 하승진입니다.<br />사용자와 팀이 기다리는 시간을 줄입니다.</p>
+          </div>
+          <div className="folio-actions">
+            <a href="#stories" className="mono"><Arrow diagonal={false} /> SCROLL TO EXPLORE</a>
+            <a href="#projects" className="text-link">프로젝트 살펴보기 <Arrow /></a>
           </div>
         </div>
-        <figure className="portrait">
-          <div className="portrait-image">
-            <Image
-              src="/images/profile.webp"
-              alt="하승진 프로필 사진"
-              width={960}
-              height={1163}
-              sizes="(max-width: 700px) 82vw, (max-width: 1000px) 36vw, 390px"
-              preload
-              fetchPriority="high"
-              className="profile-image"
-            />
-          </div>
-          <figcaption>
-            <span>
-              하승진 <span className="caption-muted">/ Seungjin Ha</span>
-            </span>
-            <span className="portrait-cross" aria-hidden="true">
-              ✳
-            </span>
-          </figcaption>
-          <span className="portrait-sticker" aria-hidden="true">
-            MAKE IT
-            <br />
-            MEANINGFUL.
-          </span>
-        </figure>
       </div>
-      <div className="hero-bottom">
-        <p>
-          THOUGHTFUL CODE.
-          <br />
-          <span>BETTER EXPERIENCES.</span>
-        </p>
-        <div className="hero-fields">
-          <span>Product Engineering</span>
-          <span>Design Systems</span>
-          <span>Performance & Craft</span>
+      <div id="stories">
+        <div className="folio-spread container">
+          <div className="folio-index" aria-hidden="true">
+            {stories.map((story, i) => (
+              <div key={story.label}>
+                <span className="mono">0{i + 1}</span> {story.label}
+              </div>
+            ))}
+          </div>
+          <div>
+            {stories.map((story, i) => (
+              <article className="folio-story" key={story.href}>
+                <p className="mono">0{i + 1} / 03 &nbsp; — &nbsp; {story.label}</p>
+                <h2>{story.question}</h2>
+                <p>{story.detail}</p>
+                <strong>{story.result}</strong>
+                <small>{story.scope}</small>
+                <Link className="text-link" href={story.href}>{story.link}<Arrow /></Link>
+              </article>
+            ))}
+          </div>
         </div>
-        <a
-          href="#projects"
-          className="scroll-cue"
-          aria-label="SCROLL TO DISCOVER · 대표 프로젝트로 이동"
-        >
-          <span className="mono">SCROLL TO DISCOVER</span>
-          <Arrow diagonal={false} />
-        </a>
       </div>
     </section>
   );

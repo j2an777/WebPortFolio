@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   icons: { icon: `${site.siteUrl}/icon.svg` },
 };
 export const viewport: Viewport = {
-  themeColor: "#f4f2ed",
+  themeColor: "#fafafa",
   colorScheme: "light",
 };
 

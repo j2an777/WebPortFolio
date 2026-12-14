@@ -51,7 +51,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Hello/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Frontend/ })).toBeVisible();
     await expect(
       page.getByRole("img", { name: "하승진 프로필 사진" }),
     ).toBeVisible();
@@ -141,7 +141,7 @@ test("server content, navigation and case studies work without JavaScript", asyn
   });
   const page = await context.newPage();
   await page.goto("http://localhost:3100");
-  await expect(page.getByRole("heading", { name: /Hello/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Frontend/ })).toBeVisible();
   await page
     .locator(".site-header nav")
     .getByRole("link", { name: "Projects", exact: true })
@@ -228,4 +228,16 @@ test("long project names fit a 320px screen", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
+});
+
+test("the cover responds to scrolling and resets for reduced motion", async ({ page }) => {
+  await page.goto("/");
+  const title = page.locator(".folio-cover h1 span").first();
+  await page.getByRole("link", { name: "SCROLL TO EXPLORE" }).click();
+  await expect(page.locator(".folio-story h2").first()).toBeInViewport();
+  await expect(title).not.toHaveCSS("transform", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(title).toHaveCSS("transform", "none");
+  await page.getByRole("link", { name: "앱 빌드 자동화" }).click();
+  await expect(page.locator("#case-release h2")).toBeInViewport();
 });

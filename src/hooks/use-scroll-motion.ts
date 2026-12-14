@@ -22,6 +22,28 @@ export function useScrollMotion() {
           const scope = document.querySelector("[data-route-content]");
           if (!scope) return;
           const context = gsap.context(() => {
+            const folio = scope.querySelector(".folio");
+            if (folio) {
+              const cover = folio.querySelector(".folio-cover");
+              gsap.to(".folio-cover h1 span", {
+                xPercent: (i) => i ? 24 : -24,
+                ease: "none",
+                scrollTrigger: { trigger: cover, start: "top 85px", end: "bottom 20%", scrub: true },
+              });
+              const rows = folio.querySelectorAll(".folio-index > div");
+              folio.querySelectorAll(".folio-story").forEach((story, i) => {
+                gsap.timeline({
+                  scrollTrigger: { trigger: story, start: "top 95%", end: "bottom 10%", scrub: true },
+                })
+                  .to(rows[i], { color: "#fff", x: 16, duration: 0.3 })
+                  .to(rows[i], { color: "#878787", x: 0, duration: 0.3 }, 0.7);
+                gsap.from(story.children, {
+                  y: 32,
+                  stagger: 0.08,
+                  scrollTrigger: { trigger: story, start: "top 95%", end: "top 30%", scrub: true },
+                });
+              });
+            }
             scope
               .querySelectorAll<HTMLElement>("[data-reveal]")
               .forEach((element, index) => {
@@ -70,7 +92,7 @@ export function useScrollMotion() {
       } catch {
         // Motion is progressive enhancement; every server-rendered section stays readable.
       }
-    }, 1200);
+    }, 0);
     return () => {
       disposed = true;
       clearTimeout(timer);
