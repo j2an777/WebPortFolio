@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { projects } from "../../src/content/portfolio";
 
 test("recent work and contents links reach the matching section", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.locator(".recent-grid article").first().getByRole("link", { name: "이 작업 자세히 보기" }).click();
   await expect(page).toHaveURL(/\/work\/purple-academy#case-ai-counseling$/);
   const target = page.locator("#case-ai-counseling");
@@ -12,19 +12,34 @@ test("recent work and contents links reach the matching section", async ({ page 
   await page.getByRole("navigation", { name: "프로젝트 사례 목차" }).getByRole("link", { name: /행동 분석과 A\/B 실험/ }).click();
   await expect(page).toHaveURL(/#case-analytics$/);
   await expect(page.locator("#case-analytics h2")).toBeInViewport();
+  const rationale = page.locator("#case-analytics .case-rationale");
+  await expect(rationale.getByRole("heading", { name: "판단 근거" })).toBeVisible();
+  await expect(rationale.getByRole("link", { name: /신청 단계와 A\/B 실험의 설계 근거/ })).toHaveAttribute("href", /\/pull\/11050$/);
+  await expect(rationale.getByText(/접근 권한/)).toBeVisible();
   await page.getByText("관련 기록과 근거 보기").click();
   await expect(page.getByText("회사 작업 기록은 저장소 접근 권한이 있어야 열 수 있습니다.")).toBeVisible();
 });
 
-test("Purple domains describe ReadingLab in the learning app and preserve old case links", async ({ page }) => {
-  await page.goto("/projects");
-  const purple = page.locator("#purple");
-  for (const name of ["PurpleAcademyWeb", "퍼플아카데미 학습앱", "Admin", "PurpleEnglish", "PurpleAcademyApp"]) {
-    await expect(purple.getByRole("heading", { name, exact: true })).toBeVisible();
-  }
+test("the home groups six services and preserves the moved English app anchor", async ({ page }) => {
+  await page.goto("/");
+  const purple = page.getByRole("region", { name: "Purple Academy" });
+  await expect(purple.getByRole("link")).toHaveCount(6);
+  await purple.getByRole("link", { name: /^퍼플잉글리쉬 앱/ }).click();
+  await expect(page).toHaveURL("/work/purple-english-app");
+  await expect(page.locator("#case-tracing-performance")).toBeVisible();
+  await expect(page.locator(".case-outcome")).toContainText("121.6 → 6.0ms");
+  await expect(page.locator("#case-tracing-performance .case-visuals img")).toHaveCount(2);
+  await expect(page.locator("#case-first-html")).toHaveCount(0);
+
+  await page.goto("/work/purple-english#case-tracing-performance");
+  const moved = page.getByRole("link", { name: /따라쓰기 성능 개선 보기/ });
+  await expect(moved).toBeInViewport();
+  await moved.click();
+  await expect(page).toHaveURL("/work/purple-english-app#case-tracing-performance");
+
   await page.goto("/work/reading-lab");
-  await expect(page.getByText(/ReadingLab은 독립 서비스가 아니라 퍼플아카데미 학습앱/)).toBeVisible();
-  for (const [slug, name] of [["search-performance", "PurpleAcademyWeb."], ["shared-systems", "Admin."]]) {
+  await expect(page.getByText(/퍼플아카데미 학습앱의 독해·어휘 콘텐츠 ReadingLab/)).toBeVisible();
+  for (const [slug, name] of [["search-performance", "퍼플아카데미 웹."], ["shared-systems", "어드민."]]) {
     await page.goto(`/work/${slug}`);
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   }
@@ -51,9 +66,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       .getByRole("link", { name: "Projects", exact: true })
       .click();
     await expect(page).toHaveURL("/projects");
-    await expect(page.locator(".project-card")).toHaveCount(projects.length);
+    await expect(page.locator(".project-card, .purple-service-link")).toHaveCount(projects.length);
     await expect(page.locator(".project-group")).toHaveCount(3);
-    await expect(page.locator("#purple .project-card")).toHaveCount(5);
+    await expect(page.locator("#purple .purple-service-link")).toHaveCount(6);
     await expect(page.locator("#investi .project-card")).toHaveCount(2);
     await expect(page.locator("#independent .project-card")).toHaveCount(2);
     await expect(page.locator(".route-curtain")).toBeHidden();
@@ -63,12 +78,12 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       ),
     ).toBeTruthy();
     await page
-      .getByRole("link", { name: /PurpleAcademyWeb/ })
+      .getByRole("link", { name: /^퍼플아카데미 웹/ })
       .first()
       .click();
     await expect(page).toHaveURL("/work/purple-academy");
     await expect(
-      page.getByRole("heading", { name: "PurpleAcademyWeb.", exact: true }),
+      page.getByRole("heading", { name: "퍼플아카데미 웹.", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".route-curtain")).toBeHidden();
     expect(
@@ -161,7 +176,7 @@ test("all direct case routes, 404, metadata and discovery endpoints are valid", 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("<url>");
   expect(await (await request.get("/llms.txt")).text()).toContain(
-    "PurpleAcademyApp",
+    "퍼플아카데미 앱",
   );
   const og = await request.get("/opengraph-image");
   expect(og.status()).toBe(200);
@@ -192,11 +207,11 @@ test("long project names fit a 320px screen", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/projects");
   await page
-    .locator(".project-title-row h3 a")
-    .first()
-    .evaluate((element) => {
-      element.textContent =
-        "ExtremelyLongUnbrokenProjectNameForResponsiveValidation";
+    .locator(".project-title-row h3 a, .purple-service-link h4")
+    .evaluateAll((elements) => {
+      for (const element of elements) {
+        element.textContent = "ExtremelyLongUnbrokenProjectNameForResponsiveValidation";
+      }
     });
   expect(
     await page.evaluate(

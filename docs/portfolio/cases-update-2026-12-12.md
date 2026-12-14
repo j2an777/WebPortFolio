@@ -1,5 +1,7 @@
 # develop-note cases 반영 기록 · 2026-12-12
 
+아래 표는 PR #13에서 로컬 기록을 반영한 당시의 범위다. 이후 GitHub PR까지 다시 확인한 결과와 서비스 구성은 [Purple Academy 프로젝트 구조](purple-service-structure.md)에 정리했다.
+
 로컬 `develop-note/develop-note/cases`의 39개 Markdown을 검토했다. 문서별 앞부분의 상태와 후속 갱신을 요약보다 우선했다. 최신 후속 기록은 2026-12-03이며, 이 문서의 작성일을 실제 작업일·출시일로 사용하지 않는다. 회사 저장소의 현재 상태를 별도로 재조회한 결과는 아니다.
 
 웹과 PDF는 `src/content/portfolio.ts`, 이력서 웹과 PDF는 `src/content/resume.ts`를 공유한다. 기존 9개 프로젝트와 5개 Purple 서비스, 과거 URL 별칭은 유지한다. 내부 원문·코드·운영 데이터·화면 캡처는 공개 저장소에 옮기지 않았다.

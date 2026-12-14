@@ -74,13 +74,30 @@ export function PortfolioPrint({ siteUrl, assetRoot }: { siteUrl: string; assetR
             </div>
             {project.illustration && <p className="note">실제 운영 화면 대신 구조를 설명하는 이미지입니다.</p>}
             <p className="intro">{project.summary}</p>
-            <ul className="case-highlights">{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+            {project.caseOverview ? (
+              <div className="case-print-outcome">
+                <p><strong>{project.caseOverview.result}</strong> · {project.caseOverview.label}</p>
+                <p className="note">{project.caseOverview.scope}</p>
+              </div>
+            ) : <ul className="case-highlights">{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>}
           </header>
           {project.sections.map((section) => (
             <section className="case-section" key={section.label}>
               <div className="case-section-heading"><p className="eyebrow">{section.label}</p><h3>{section.title}</h3></div>
               {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               {section.points && <ul>{section.points.map((point) => <li key={point}>{point}</li>)}</ul>}
+              {section.rationale && (
+                <div className="case-print-rationale">
+                  <p><strong>판단 근거</strong></p>
+                  <p>{section.rationale.reason}</p>
+                  <ul>{section.rationale.sources.map((source) => (
+                    <li key={source.label} className="note">
+                      {source.url ? <a href={source.url}>{source.label} ↗</a> : source.label}
+                      {source.private && " · 접근 권한 필요"}
+                    </li>
+                  ))}</ul>
+                </div>
+              )}
             </section>
           ))}
           <aside className="case-evidence">

@@ -21,9 +21,9 @@ export const resume = {
         "학습 성능: 따라쓰기 첫 누름 121.6 → 6.0ms, 이동 스크립트 902 → 158ms(로컬 동일 조건). 학습권 상품 표시 약 0.7초 단축(느린 4G 모의 측정)",
         "CS 업무: 답변 10,953건 분석으로 템플릿 28종 설계, 3개 업무 화면에 변수 자동 치환·미입력 경고 연결. 운영자가 배포 없이 문구 관리",
         "AI 상담: 검색 근거 대조·개인정보 보호·2,000문항 평가 구현. 자료 질문 정확도 91.8%(12/3 기록). 개발서버 검증 중·운영 비활성",
-        "앱 출시: iOS·Android 빌드·서명·Play 내부 테스트/TestFlight 업로드 자동화(빈 캐시 실행 기록 약 16분). 최종 출시는 별도 단계",
+        "앱 출시: iOS·Android 빌드·서명 자동화. 빌드 결과 생성 30분 1초(순차) → 16분 20초(병렬), 실행 각 1회. 최종 출시는 별도 단계",
       ],
-      slugs: ["purple-academy", "reading-lab", "operations-platform", "purple-english", "android-webview"],
+      slugs: ["operations-platform", "purple-academy", "purple-english", "android-webview", "purple-english-app", "reading-lab"],
     },
     {
       name: "(주) 인베스티",
@@ -49,8 +49,8 @@ export const resume = {
       points: [
         "브랜드 웹: 입학 판정 11개 화면 공통화·결제·퍼플온·럭키 캡슐 구현. GA4 이벤트 37종·상담 신청 A/B 실험 개발(운영 효과 미확인)",
         "Admin·학습앱: 학생 상세 동일 구현 50개 공통화·정책 차이 9개 보존, CS 템플릿 28종·동의 기준 통일. ReadingLab 제작·검수·풀이 연결",
-        "PurpleEnglish: 동료 이관 코드 안정화·인증 조회 3회 → 1회. 따라쓰기 첫 누름 121.6 → 6.0ms(로컬). 모바일 앱: 다운로드·복구·출시 자동화",
-        "AI 상담은 근거 검색·대조·평가를 개발서버에서 검증 중(운영 비활성). AI 답변 초안은 권한·비용·개인정보 보호 보완, 작업 브랜치 단계",
+        "퍼플잉글리쉬 웹: 인증 조회 3회 → 1회. 앱: 따라쓰기 첫 누름 121.6 → 6.0ms(로컬). 퍼플아카데미 앱: 다운로드·복구·출시 자동화",
+        "AI 상담: 근거 검색·검증과 품질 평가. 어드민 AI 초안: 권한·비용·개인정보 확인을 보완해 12월 릴리즈에 포함",
       ],
     },
     {
@@ -82,9 +82,12 @@ export const resume = {
     },
   ].map(({ slug, points }) => ({
     ...getProject(slug)!,
+    href: `/work/${slug}/`,
     ...(slug === "purple-academy" ? {
       name: "Purple Academy",
-      role: "브랜드 웹·학습앱·Admin·PurpleEnglish·PurpleAcademyApp 개발",
+      category: "PURPLE · EDUCATION PLATFORM",
+      role: "브랜드 웹·모바일·학습앱·어드민 개발",
+      href: "/projects/#purple",
     } : {}),
     period: (
       {
