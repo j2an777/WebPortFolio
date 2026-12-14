@@ -76,6 +76,7 @@ Blender 5.3에서 캐릭터를 다시 만들려면 저장소 루트에서 아래
 
 ```sh
 blender --background --factory-startup --python scripts/character.py
+node scripts/pack-character.mjs
 ```
 
-편집 가능한 모델은 `output/j2an.blend`, 웹에 사용하는 투명 배경 렌더는 `public/j2an.png`에 생성됩니다.
+편집 가능한 모델은 `output/j2an.blend`, 전신 인사 동작 33프레임은 `public/j2an-wave.webp`에 생성됩니다. 마우스를 올리거나 키보드로 포커스하면 한 번 인사합니다. 모션 감소 설정에서는 첫 자세로 유지합니다. 채팅창 상단에는 기존 얼굴 이미지 `public/j2an.png`를 사용합니다.

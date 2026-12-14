@@ -2,14 +2,31 @@
   position: fixed;
   bottom: max(22px, env(safe-area-inset-bottom));
   right: clamp(16px, 2.5vw, 48px);
-  width: clamp(78px, 7vw, 104px);
+  width: clamp(86px, 7.5vw, 116px);
   z-index: 45;
   cursor: pointer;
   filter: drop-shadow(0 6px 8px #16162233);
-  transition: transform .24s var(--ease-out);
+
 }
-.chat-launch img { width: 100%; }
-.chat-launch span {
+.chat-figure {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.chat-figure img {
+  max-width: none;
+  width: 3300%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-launch:is(:hover, :focus-visible) .chat-figure img {
+    animation: chat-wave 1.333s steps(32, end) 1;
+  }
+}
+@keyframes chat-wave {
+  to { transform: translateX(calc(-3200% / 33)); }
+}
+.chat-launch > span:last-child {
   position: absolute;
   top: -3%;
   right: -4%;
@@ -21,7 +38,6 @@
   padding: 5px 7px 5px 9px;
   border: 2px solid white;
 }
-.chat-launch:hover, .chat-launch:focus-visible { transform: translateY(-5px) rotate(-6deg); }
 .chat-launch:active { transform: scale(.94); }
 .chat-launch:focus-visible { outline-color: #4355ff; }
 .chat-panel {
@@ -121,14 +137,14 @@ body:has(.chat-panel[open]) { overflow: hidden; }
 .chat-panel form button { background: #191919; color: #fff; }
 .chat-panel form button:disabled { background: #dadade; color: #555; cursor: default; }
 @media (max-width: 1580px) {
-  .folio-actions .text-link { margin-right: 88px; }
-  .site-footer { padding-bottom: 112px; }
+  .folio-actions .text-link { margin-right: 108px; }
+  .site-footer { padding-bottom: 150px; }
 }
 @media (max-width: 700px) {
   .folio-actions .text-link { margin-right: 0; }
-  .folio-bottom { padding-bottom: 40px; }
-  .chat-launch { width: 64px; bottom: max(10px, env(safe-area-inset-bottom)); }
-  .chat-launch span { font-size: 10px; padding: 3px 4px 3px 6px; }
+  .folio-bottom { padding-bottom: 60px; }
+  .chat-launch { width: 70px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .chat-launch > span:last-child { font-size: 10px; padding: 3px 4px 3px 6px; }
 
   .chat-panel header { padding: 12px 8px; gap: 4px; }
   .chat-panel h2 { font-size: 14px; }

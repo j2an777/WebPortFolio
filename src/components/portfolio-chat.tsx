@@ -101,7 +101,9 @@ export function PortfolioChat() {
           panel.current?.showModal();
           input.current?.focus();
         }}>
-        <Avatar size={104} />
+        <span className="chat-figure" aria-hidden="true">
+          <Image src={withBasePath("/j2an-wave.webp")} width={6336} height={240} alt="" unoptimized />
+        </span>
         <span aria-hidden="true">•••</span>
       </button>
       <dialog className="chat-panel" ref={panel} aria-labelledby="chat-name"

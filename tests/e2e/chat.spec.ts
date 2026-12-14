@@ -6,7 +6,7 @@ for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const launch = page.getByRole("button", { name: "하승진에게 질문하기" });
-    await expect(launch.locator("img")).toHaveJSProperty("naturalWidth", 512);
+    await expect(launch.locator("img")).toHaveJSProperty("naturalWidth", 6336);
     await launch.click();
     const chat = page.getByRole("dialog");
     await expect(chat.getByRole("textbox")).toBeFocused();
@@ -55,4 +55,20 @@ test("local AI summary keeps its original source visible on demand", async ({ pa
   await expect(chat).toContainText("첫 누름을 개선했습니다.");
   await chat.getByText("근거 원문").click();
   await expect(chat.getByText(/121.6/)).toBeVisible();
+});
+
+test("the full-body greeting plays once, respects reduced motion and stays clickable", async ({ page }) => {
+  await page.goto("/");
+  const launcher = page.getByRole("button", { name: "하승진에게 질문하기" });
+  const figure = launcher.locator(".chat-figure img");
+  await launcher.hover();
+  await expect(figure).toHaveCSS("animation-name", "chat-wave");
+  await expect(figure).not.toHaveCSS("transform", "none");
+  await expect(figure).toHaveCSS("transform", "none");
+  await page.mouse.move(0, 0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await launcher.hover();
+  await expect(figure).toHaveCSS("animation-name", "none");
+  await launcher.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
