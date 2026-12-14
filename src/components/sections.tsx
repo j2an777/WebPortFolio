@@ -44,13 +44,17 @@ const stories = [
 
 export function AboutHero() {
   return (
-    <section id="about" className="folio container">
-      <div className="folio-cover">
-        <div className="folio-copy">
-          <div className="folio-title">
-            <p className="mono"><span className="status-dot" /> SEUNGJIN HA &nbsp; / &nbsp; PORTFOLIO ’26</p>
-            <h1>Frontend<br /><em>Developer</em></h1>
-          </div>
+    <section id="about" className="folio">
+      <div className="folio-cover container">
+        <div className="folio-meta">
+          <span>© 2026</span>
+          <span>Seungjin Ha</span>
+          <span>Frontend Developer</span>
+        </div>
+        <h1 aria-label="Frontend Developer Portfolio · 하승진">
+          <span>port</span><span>folio</span>
+        </h1>
+        <div className="folio-bottom">
           <div className="folio-bio">
             <Image src="/images/profile.webp" alt="하승진 프로필 사진"
               width={960} height={1163} sizes="84px" preload />
@@ -61,28 +65,29 @@ export function AboutHero() {
             <a href="#projects" className="text-link">프로젝트 살펴보기 <Arrow /></a>
           </div>
         </div>
-        <div className="folio-art" aria-hidden="true">
-          <svg viewBox="-300 -300 600 600" fill="none" stroke="currentColor" strokeWidth="2">
-            {Array.from({ length: 96 }, (_, i) => (
-              <g key={i} transform={`rotate(${i * 3.75})`}>
-                <ellipse cx="147" rx="127" ry="62"
-                  transform={`rotate(${i * 7.5} 147 0)`} />
-              </g>
-            ))}
-          </svg>
-        </div>
       </div>
       <div id="stories">
-        {stories.map((story, i) => (
-          <article className="folio-story" key={story.href}>
-            <p className="mono">0{i + 1} / 03 &nbsp; — &nbsp; {story.label}</p>
-            <h2>{story.question}</h2>
-            <p>{story.detail}</p>
-            <strong>{story.result}</strong>
-            <small>{story.scope}</small>
-            <Link className="text-link" href={story.href}>{story.link}<Arrow /></Link>
-          </article>
-        ))}
+        <div className="folio-spread container">
+          <div className="folio-index" aria-hidden="true">
+            {stories.map((story, i) => (
+              <div key={story.label}>
+                <span className="mono">0{i + 1}</span> {story.label}
+              </div>
+            ))}
+          </div>
+          <div>
+            {stories.map((story, i) => (
+              <article className="folio-story" key={story.href}>
+                <p className="mono">0{i + 1} / 03 &nbsp; — &nbsp; {story.label}</p>
+                <h2>{story.question}</h2>
+                <p>{story.detail}</p>
+                <strong>{story.result}</strong>
+                <small>{story.scope}</small>
+                <Link className="text-link" href={story.href}>{story.link}<Arrow /></Link>
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

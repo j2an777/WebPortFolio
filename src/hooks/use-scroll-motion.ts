@@ -24,32 +24,19 @@ export function useScrollMotion() {
           const context = gsap.context(() => {
             const folio = scope.querySelector(".folio");
             if (folio) {
-              const art = folio.querySelector(".folio-art svg");
-              const lines = folio.querySelectorAll("ellipse");
-              const timeline = gsap.timeline({
-                defaults: { ease: "none" },
-                scrollTrigger: {
-                  trigger: folio,
-                  start: "top 85px",
-                  end: () => window.matchMedia("(max-width: 800px)").matches
-                    ? "+=" + window.innerHeight * 1.5
-                    : "bottom bottom",
-                  scrub: 0.35,
-                },
+              const cover = folio.querySelector(".folio-cover");
+              gsap.to(".folio-cover h1 span", {
+                xPercent: (i) => i ? 24 : -24,
+                ease: "none",
+                scrollTrigger: { trigger: cover, start: "top 85px", end: "bottom 20%", scrub: true },
               });
-              timeline.to(art, { rotation: 210, duration: 3 }, 0);
-              // Rotate each ring around its own centre to change the silhouette.
-              [90, 180, 270].forEach((angle, step) => {
-                timeline.to(lines, {
-                  attr: {
-                    transform: (i: number) =>
-                      `rotate(${i * 7.5 + angle + Math.sin(i * Math.PI / 12) * (step + 1) * 20} 147 0)`,
-                  },
-                  duration: 0.85,
-                  ease: "power1.inOut",
-                }, step);
-              });
-              folio.querySelectorAll(".folio-story").forEach((story) => {
+              const rows = folio.querySelectorAll(".folio-index > div");
+              folio.querySelectorAll(".folio-story").forEach((story, i) => {
+                gsap.timeline({
+                  scrollTrigger: { trigger: story, start: "top 95%", end: "bottom 10%", scrub: true },
+                })
+                  .to(rows[i], { color: "#fff", x: 16, duration: 0.3 })
+                  .to(rows[i], { color: "#878787", x: 0, duration: 0.3 }, 0.7);
                 gsap.from(story.children, {
                   y: 32,
                   stagger: 0.08,

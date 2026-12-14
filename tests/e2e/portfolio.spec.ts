@@ -232,12 +232,12 @@ test("long project names fit a 320px screen", async ({ page }) => {
 
 test("the cover responds to scrolling and resets for reduced motion", async ({ page }) => {
   await page.goto("/");
-  const ring = page.locator(".folio-art ellipse").first();
+  const title = page.locator(".folio-cover h1 span").first();
   await page.getByRole("link", { name: "SCROLL TO EXPLORE" }).click();
   await expect(page.locator(".folio-story h2").first()).toBeInViewport();
-  await expect(ring).not.toHaveAttribute("transform", "rotate(0 147 0)");
+  await expect(title).not.toHaveCSS("transform", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(ring).toHaveAttribute("transform", "rotate(0 147 0)");
+  await expect(title).toHaveCSS("transform", "none");
   await page.getByRole("link", { name: "앱 빌드 자동화" }).click();
   await expect(page.locator("#case-release h2")).toBeInViewport();
 });
