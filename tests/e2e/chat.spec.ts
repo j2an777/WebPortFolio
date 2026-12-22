@@ -90,3 +90,23 @@ test("the full-body greeting plays once, respects reduced motion and stays click
   await launcher.click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+test("browser models only load on request and failed downloads preserve the source", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/chat-worker.js", route => {
+    requests++;
+    return route.abort();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "하승진에게 질문하기" }).click();
+  const chat = page.getByRole("dialog");
+  await chat.getByText("가장 어려웠던 트러블슈팅은?").click();
+  await expect(chat.getByRole("link")).toBeVisible();
+  expect(requests).toBe(0);
+  await chat.getByRole("combobox").selectOption("browser");
+  await chat.getByRole("textbox").fill("학습권 첫 화면");
+  await chat.getByRole("textbox").press("Enter");
+  await expect(chat).toContainText("원문으로 답합니다");
+  await expect(chat).toContainText("0.7초");
+  expect(requests).toBe(1);
+});

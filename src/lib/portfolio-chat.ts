@@ -1,5 +1,8 @@
 import { caseSectionId, caseTopicName, experience, profile, projects } from "../content/portfolio";
 
+import questions from "../content/chat-questions.json";
+import type { Match } from "./chat-worker";
+
 export type Answer = { text: string; href: string; label: string; reason?: string; measurement?: string };
 
 const topics: Record<string, RegExp> = {
@@ -25,21 +28,23 @@ const names: Record<string, RegExp> = {
   "purple-english": /퍼플잉글리[시쉬]웹/,
   "purple-english-app": /퍼플잉글리[시쉬]앱/,
   "reading-lab": /학습앱|독해|리딩랩|readinglab/,
-  "hanwha-vision": /한화|hanwha|step/,
+  "hanwha-vision": /한화(?!면)|hanwha|step/,
   "co-play": /코플레이|co-?play/,
   memolinx: /메모링크|memolinx/,
   dart: /다트|d[’']?art|갤러리/,
 };
 
 const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, "");
+const reviewed: Record<string, string> = questions;
 const entries = projects.flatMap(project => project.sections.map(section => ({
   project, section,
+  key: project.slug + "#" + caseSectionId(section.label),
   id: caseSectionId(section.label),
   title: normalize(section.title + caseTopicName(section)),
   content: normalize(section.paragraphs.join(" ")),
 })));
 
-export function retrieve(question: string, previous?: Answer): Answer {
+export function retrieve(question: string, previous?: Answer, matches: Match[] = []): Answer {
   const q = normalize(question);
   const resume = { href: "/resume", label: "이력서" };
   const index = { href: "/projects", label: "전체 프로젝트" };
@@ -68,11 +73,22 @@ export function retrieve(question: string, previous?: Answer): Answer {
   const words = question.toLowerCase().split(/[^a-z0-9가-힣]+/)
     .map(w => w.replace(/(에서|으로|대한|했어|인가요|은|는|을|를|이|가|도|에)$/, ""))
     .filter(w => w.length >= 2 && !/^(하승진|경험|관련|어떻게|무엇|있는|어떤|가장|개발|프로젝트|있어|있나요|알려줘|해주세요|했나요|궁금해요|대한)$/.test(w));
+  const similarity = new Map<string, number>();
+  for (const { key, score } of matches) {
+    similarity.set(key, Math.max(similarity.get(key) ?? 0, score));
+  }
   const ranked = entries.filter(e => !named || e.project === named).map(e => {
+    const example = normalize(reviewed[e.key] || "");
     let score = topic && e.id === "case-" + topic ? 40 : 0;
     if (e.id === "case-tracing-performance" && /성능|최적화|트러블슈팅|어려|해결한문제|성과|임팩트/.test(q)) score += 18;
     if (e.project.slug === "operations-platform" && e.id === "case-context" && /대시보드|db|쿼리|캐시/.test(q)) score += 25;
-    for (const word of words) score += e.title.includes(word) ? 6 : e.content.includes(word) ? 2 : 0;
+    for (const word of words) {
+      score += e.title.includes(word) ? 6 : example.includes(word) ? 4 : e.content.includes(word) ? 2 : 0;
+    }
+    if (example && example === q) score += 100;
+    // Short unrelated Korean prompts also score around .80 on this E5 corpus.
+    const cosine = similarity.get(e.key) ?? 0;
+    if (cosine >= 0.845) score += Math.min(32, (cosine - 0.83) * 350);
     return { ...e, score };
   }).sort((a, b) => b.score - a.score);
   const best = ranked[0];
@@ -86,8 +102,7 @@ export function retrieve(question: string, previous?: Answer): Answer {
   const overview = project.caseOverview;
   let text = section.paragraphs[0];
   let measurement: string | undefined;
-  if (overview && ["case-release", "case-tracing-performance", "case-first-html"].includes(id))
-  {
+  if (overview && ["case-release", "case-tracing-performance", "case-first-html"].includes(id)) {
     measurement = overview.label + " · " + overview.result + "\n" + overview.scope;
     text = overview.decision + "\n\n" + measurement;
   }
