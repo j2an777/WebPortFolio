@@ -30,18 +30,39 @@ export function useScrollMotion() {
                 ease: "none",
                 scrollTrigger: { trigger: cover, start: "top 85px", end: "bottom 20%", scrub: true },
               });
-              const rows = folio.querySelectorAll(".folio-index > div");
-              folio.querySelectorAll(".folio-story").forEach((story, i) => {
-                gsap.timeline({
-                  scrollTrigger: { trigger: story, start: "top 95%", end: "bottom 10%", scrub: true },
-                })
-                  .to(rows[i], { color: "#fff", x: 16, duration: 0.3 })
-                  .to(rows[i], { color: "#878787", x: 0, duration: 0.3 }, 0.7);
-                gsap.from(story.children, {
-                  y: 32,
-                  stagger: 0.08,
-                  scrollTrigger: { trigger: story, start: "top 95%", end: "top 30%", scrub: true },
+              folio.querySelectorAll(".story-figure").forEach((figure) => {
+                const select = gsap.utils.selector(figure);
+                const timeline = gsap.timeline({
+                  defaults: { ease: "none" },
+                  scrollTrigger: {
+                    trigger: figure, start: "center 98%", end: "center 60%", scrub: 0.8,
+                  },
                 });
+                if (figure.querySelector(".payment-dial")) {
+                  // Timeline units correspond to elapsed seconds, not the scroll duration.
+                  timeline
+                    .from(select("[data-sweep]"), { attr: { "stroke-dashoffset": 1 }, duration: 30 }, 0)
+                    .from(select("[data-elapsed]"), { textContent: 0, snap: { textContent: 1 }, duration: 30 }, 0)
+                    .fromTo(select("[data-wait]"), { opacity: 1 }, { opacity: 0, duration: 1 }, 29)
+                    .from(select("[data-history]"), { opacity: 0, duration: 1 }, 30);
+                  figure.querySelectorAll<SVGCircleElement>("[data-check]").forEach((dot, index) => {
+                    const time = Number(dot.dataset.check);
+                    timeline.from([dot, select(".retry-labels span")[index]], {
+                      opacity: 0.35, duration: 1,
+                    }, time - 1);
+                  });
+                } else if (figure.querySelector(".trace-lab")) {
+                  timeline
+                    .from(select("[data-ink]"), { attr: { "stroke-dashoffset": 1 }, duration: 1 }, 0)
+                    .from(select("[data-pen]"), { attr: { "stroke-dashoffset": 0 }, duration: 1 }, 0)
+                    .from(select(".trace-row i"), { scaleX: 0, duration: 0.32, stagger: 0.34 }, 0);
+                } else if (figure.querySelector(".mask-lab")) {
+                  timeline
+                    .from(select("[data-mask]"), { clipPath: "inset(0 0 0 0%)", duration: 0.3 }, 0.18)
+                    .from(select(".mask-result i:not(:first-child)"), {
+                      backgroundColor: "#a6b3ff", duration: 0.12, stagger: { each: 0.025, from: "end" },
+                    }, 0);
+                }
               });
             }
             scope
