@@ -4,16 +4,18 @@
   "private": true,
   "packageManager": "pnpm@10.26.1",
   "scripts": {
-    "dev": "pnpm prepare:pdf && next dev --port 3100",
-    "build": "pnpm prepare:pdf && next build",
+    "dev": "pnpm prepare:chat && pnpm prepare:pdf && next dev --port 3100",
+    "build": "pnpm prepare:chat && pnpm prepare:pdf && next build",
     "start": "next start --port 3100",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests next.config.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "build:pages": "node scripts/prepare-static-images.mjs && pnpm prepare:pdf && STATIC_EXPORT=true next build && node scripts/prepare-static-social.mjs",
+    "build:pages": "pnpm prepare:chat && node scripts/prepare-static-images.mjs && pnpm prepare:pdf && STATIC_EXPORT=true next build && node scripts/prepare-static-social.mjs",
     "generate:pdf": "node --import tsx scripts/generate-pdfs.tsx",
-    "prepare:pdf": "pnpm exec playwright install chromium && pnpm generate:pdf"
+    "prepare:pdf": "pnpm exec playwright install chromium && pnpm generate:pdf",
+    "prepare:chat": "node --import tsx scripts/prepare-chat.ts",
+    "draft:chat": "node --import tsx scripts/draft-questions.ts"
   },
   "dependencies": {
     "gsap": "3.15.0",
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
     "@fontsource-variable/dm-sans": "^5.2.8",
+    "@huggingface/transformers": "3.8.1",
     "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^22.0.0",

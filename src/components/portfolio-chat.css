@@ -153,3 +153,6 @@ body:has(.chat-panel[open]) { overflow: hidden; }
 @media print, (scripting: none) {
   .chat-launch, .chat-panel { display: none; }
 }
+
+.chat-panel select { color: #222; font: inherit; padding: 4px; border: 1px solid #ccc; border-radius: 6px; }
+.chat-notice { padding: 0 18px 6px; }

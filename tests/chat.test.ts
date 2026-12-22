@@ -1,3 +1,4 @@
+import questions from "../src/content/chat-questions.json";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { retrieve } from "../src/lib/portfolio-chat";
@@ -28,4 +29,13 @@ test("profile, contact and unsupported questions stay grounded", () => {
   assert.match(retrieve("사용하는 기술은?").text, /Next.js/);
   assert.match(retrieve("연락처").text, /@/);
   assert.match(retrieve("내일 날씨는?").text, /찾지 못했어요/);
+});
+
+test("reviewed questions and high-confidence semantic hits point to real sources", () => {
+  for (const [key, question] of Object.entries(questions)) {
+    assert.equal(retrieve(question).href, "/work/" + key);
+  }
+  const key = "purple-english-app#case-tracing-performance";
+  assert.equal(retrieve("xyz", undefined, [{ key, score: 0.91 }]).href, "/work/" + key);
+  assert.equal(retrieve("xyz", undefined, [{ key, score: 0.80 }]).href, "/projects");
 });
