@@ -1456,46 +1456,6 @@ ul {
 .folio-actions .mono { flex-direction: column; gap: 10px; }
 .folio-actions .arrow { transform: rotate(90deg); }
 .folio-actions .text-link .arrow { transform: rotate(135deg); }
-#stories { background: #0b0b0b; color: white; }
-.folio-spread { display: grid; grid-template-columns: 54% 46%; }
-.folio-index {
-  position: sticky;
-  top: 85px;
-  height: calc(100svh - 85px);
-  align-self: start;
-  display: grid;
-  align-content: center;
-  color: #878787;
-  font-size: min(7.2vw, 100px);
-  letter-spacing: -.075em;
-  line-height: 1.12;
-}
-.folio-index span { vertical-align: super; }
-.folio-story {
-  min-height: max(560px, calc(100svh - 85px));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 64px;
-  word-break: keep-all;
-}
-.folio-story + .folio-story { border-top: 1px solid #444; }
-.folio-story .mono { text-transform: uppercase; }
-.folio-story h2 {
-  margin-block: 26px;
-  font-size: clamp(36px, 4vw, 62px);
-  letter-spacing: -.065em;
-  line-height: 1.22;
-  font-weight: 550;
-  text-wrap: balance;
-}
-.folio-story h2 + p { line-height: 1.85; max-width: 46ch; letter-spacing: -.025em; color: #ddd; }
-.folio-story strong {
-  font-size: clamp(28px, 3.2vw, 52px);
-  margin-top: 38px;
-  letter-spacing: -.06em;
-}
-.folio-story small { color: #bbb; margin: 6px 0 32px; }
 @media (max-width: 900px) {
   .folio-cover { min-height: calc(100svh - 101px); }
   .folio-meta { font-size: clamp(11px, 2.9vw, 15px); }
@@ -1504,9 +1464,6 @@ ul {
   .folio-bio img { width: 15vw; max-width: 64px; }
   .folio-actions .mono { flex-direction: row; font-size: 9px; gap: 4px; }
   .folio-actions .text-link { gap: 6px; font-size: 12px; }
-  .folio-spread { display: block; }
-  .folio-index { display: none; }
-  .folio-story { min-height: 75svh; }
 }
 @media (max-width: 540px) {
   .folio h1 { flex-direction: column; font-size: 46cqw; line-height: .83; }

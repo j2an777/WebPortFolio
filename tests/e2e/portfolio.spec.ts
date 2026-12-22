@@ -238,6 +238,58 @@ test("the cover responds to scrolling and resets for reduced motion", async ({ p
   await expect(title).not.toHaveCSS("transform", "none");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(title).toHaveCSS("transform", "none");
-  await page.getByRole("link", { name: "앱 빌드 자동화" }).click();
-  await expect(page.locator("#case-release h2")).toBeInViewport();
+  await expect(page.locator("[data-elapsed]")).toHaveText("30");
+  await page.getByRole("link", { name: "결제 복구 과정 보기" }).click();
+  await expect(page.locator("#case-payment h2")).toBeInViewport();
+});
+
+test("case diagrams scrub with the scroll position and restore their static results", async ({ page }) => {
+  await page.goto("/");
+  const dial = page.locator("[data-elapsed]");
+  const ink = page.locator("[data-ink]");
+  const mask = page.locator("[data-mask]");
+  const position = async (index: number, fraction: number) => {
+    await page.locator(".story-figure").nth(index).evaluate((element, target) => {
+      const bounds = element.getBoundingClientRect();
+      window.scrollBy(0, bounds.top + bounds.height / 2 - innerHeight * target);
+    }, fraction);
+  };
+  await expect(dial).toHaveText("0");
+  await position(0, 0.8);
+  await expect(dial).toHaveText(/^(1[0-9])$/);
+  await position(0, 0.55);
+  await expect(dial).toHaveText("30");
+  await expect(page.locator("[data-history]")).toHaveCSS("opacity", "1");
+  await expect(ink).toHaveAttribute("stroke-dashoffset", "1");
+  await position(1, 0.55);
+  await expect(ink).toHaveAttribute("stroke-dashoffset", "0");
+  await expect(mask).not.toHaveCSS("clip-path", /100%/);
+  await position(2, 0.55);
+  await expect(mask).toHaveCSS("clip-path", /100%/);
+  await position(0, 0.8);
+  await expect(dial).toHaveText(/^1[0-9]$/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(dial).toHaveText("30");
+  await expect(mask).toHaveCSS("clip-path", /100%/);
+});
+
+test("small screens keep the three outcomes and evidence links available without JavaScript", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
+  await page.goto("/");
+  await expect(page.locator(".story-number span")).toHaveText(["Payment", "Performance", "AI Quality"]);
+  for (const story of await page.locator(".folio-story").all()) {
+    const singleLine = await story.locator("strong").evaluate(el =>
+      el.getBoundingClientRect().height <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) && el.scrollWidth <= el.clientWidth);
+    expect(singleLine).toBe(true);
+  }
+  for (const [label, anchor, evidence] of [
+    ["결제 복구 과정 보기", "#case-payment", "16초"],
+    ["렌더링 실험 보기", "#case-tracing-performance", "540회"],
+    ["챗봇 검증 과정 보기", "#case-ai-counseling", "33건"],
+  ]) {
+    await page.getByRole("link", { name: label }).click();
+    await expect(page.locator(anchor)).toContainText(evidence);
+    await page.goBack();
+  }
+  await page.close();
 });
